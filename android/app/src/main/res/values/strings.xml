@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SpeedDeck</string>
+
+    <string name="state_live">GPS OK</string>
+    <string name="state_waiting">Waiting for GPS</string>
+    <string name="state_stale">Stale: no new reading</string>
+    <string name="state_no_fix">No fix</string>
+    <string name="state_no_permission">Location permission needed</string>
+    <string name="state_approximate">Precise location needed</string>
+    <string name="state_location_off">Location is switched off</string>
+    <string name="grant">Allow location</string>
+    <string name="grant_precise">Allow precise</string>
+    <string name="location_settings">Location settings</string>
+
+    <string name="unit_kmh" translatable="false">km/h</string>
+    <string name="unit_mph" translatable="false">mph</string>
+    <string name="unit_knots" translatable="false">kn</string>
+    <string name="unit_km" translatable="false">km</string>
+    <string name="unit_mi" translatable="false">mi</string>
+    <string name="unit_nmi" translatable="false">nmi</string>
+    <string name="no_speed" translatable="false">– –</string>
+
+    <string name="accuracy">± %1$s %2$s</string>
+    <plurals name="satellites">
+        <item quantity="one">%1$d satellite</item>
+        <item quantity="other">%1$d satellites</item>
+    </plurals>
+    <string name="brightness">Brightness %1$d%%</string>
+    <string name="limit_label">Limit %1$s</string>
+    <string name="speed_description">Speed %1$s %2$s</string>
+
+    <string name="start_trip">Start trip</string>
+    <string name="stop_trip">Stop trip</string>
+    <string name="trips">Trips</string>
+    <string name="hud" translatable="false">HUD</string>
+    <string name="settings">Settings</string>
+    <string name="hud_hint">Double-tap to leave HUD</string>
+    <string name="recording_line">REC %1$s · %2$s</string>
+
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="continue_button">Continue</string>
+    <string name="notification_explain_title">Trip notification</string>
+    <string name="notification_explain">SpeedDeck shows a running trip in a notification with a Stop button. The trip records either way.</string>
+    <string name="channel_trip">Trip recording</string>
+    <string name="notification_title">%1$s %2$s</string>
+    <string name="notification_text">Recording · %1$s</string>
+
+    <string name="trips_empty">No trips yet. Tap “Start trip” on the speed screen.</string>
+    <string name="col_date">Date</string>
+    <string name="col_duration">Duration</string>
+    <string name="col_distance">Distance</string>
+    <string name="col_max">Max</string>
+    <string name="view">View</string>
+    <string name="status_recording">Recording</string>
+    <string name="status_complete">Complete</string>
+    <string name="status_interrupted">Interrupted</string>
+
+    <string name="trip_title">Trip</string>
+    <string name="stat_start">Start</string>
+    <string name="stat_end">End</string>
+    <string name="stat_duration">Duration</string>
+    <string name="stat_moving">Moving time</string>
+    <string name="stat_distance">Distance</string>
+    <string name="stat_max">Max speed</string>
+    <string name="stat_average">Average moving speed</string>
+    <string name="stat_points">Points</string>
+    <string name="stat_status">Status</string>
+    <string name="chart_title">Speed over time (%1$s)</string>
+    <string name="chart_empty">Not enough points for a chart.</string>
+    <string name="chart_description">Speed chart, from %1$s to %2$s %3$s</string>
+    <string name="save_gpx">Save GPX</string>
+    <string name="share_gpx">Share GPX</string>
+    <string name="save_csv">Save CSV</string>
+    <string name="share_csv">Share CSV</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm">Delete this trip? This cannot be undone.</string>
+    <string name="export_saved">Saved</string>
+    <string name="export_failed">Could not export the trip</string>
+
+    <string name="settings_units">Units</string>
+    <string name="settings_zero">Show 0 below</string>
+    <string name="settings_warning">Over-speed warning</string>
+    <string name="settings_limit">Speed limit</string>
+    <string name="settings_start_hud">Start in HUD mode</string>
+    <string name="settings_flip">HUD flip</string>
+    <string name="flip_vertical">Vertical</string>
+    <string name="flip_horizontal">Horizontal</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_af" translatable="false">Afrikaans</string>
+    <string name="about">About</string>
+    <string name="decrease">Lower %1$s</string>
+    <string name="increase">Raise %1$s</string>
+</resources>
