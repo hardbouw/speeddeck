@@ -23,7 +23,7 @@ fun Location.toFix(): Fix? {
         latitude = latitude,
         longitude = longitude,
         speedMps = speed,
-        speedAccuracyMps = if (android.os.Build.VERSION.SDK_INT >= 26 && hasSpeedAccuracy()) speedAccuracyMetersPerSecond else null,
+        speedAccuracyMps = if (hasSpeedAccuracy()) speedAccuracyMetersPerSecond else null,
         accuracyM = if (hasAccuracy()) accuracy else null,
         altitudeM = if (hasAltitude()) altitude else null,
     )

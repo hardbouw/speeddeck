@@ -96,6 +96,8 @@ class TripService : LifecycleService() {
         val pending = mutableListOf<TripPoint>()
         var current = Recording(trip.id, SystemClock.elapsedRealtime())
         _recording.value = current
+        // A cached position from before the trip, or one out of order, is not part of it.
+        var newestNanos = SystemClock.elapsedRealtimeNanos() - EARLIEST_FIX_NANOS
 
         suspend fun flush() {
             if (pending.isEmpty()) return
@@ -110,6 +112,8 @@ class TripService : LifecycleService() {
                 // Subscribe before asking for fixes, so the first one is not missed.
                 launch(start = CoroutineStart.UNDISPATCHED) {
                     app.engine.fixes.collect { fix ->
+                        if (fix.elapsedNanos <= newestNanos) return@collect
+                        newestNanos = fix.elapsedNanos
                         val point = TripPoint(
                             fix.timeMillis, fix.elapsedNanos / 1_000_000, fix.latitude, fix.longitude,
                             fix.speedMps, fix.accuracyM, fix.altitudeM,
@@ -219,6 +223,7 @@ class TripService : LifecycleService() {
         private const val NOTIFICATION_ID = 1
         private const val HOLDER = "trip"
         private const val BATCH = 5
+        private const val EARLIEST_FIX_NANOS = 2_000_000_000L
 
         private val _recording = MutableStateFlow<Recording?>(null)
         val recording: StateFlow<Recording?> = _recording.asStateFlow()

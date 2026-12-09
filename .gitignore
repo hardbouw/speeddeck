@@ -23,3 +23,6 @@ keystore.properties
 
 # Published builds are committed
 !releases/android/*.apk
+
+# Local test screenshots
+docs/screenshots/

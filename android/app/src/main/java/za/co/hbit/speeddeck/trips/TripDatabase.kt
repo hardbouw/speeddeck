@@ -76,7 +76,7 @@ interface TripDao {
     @Query("SELECT * FROM trips WHERE status = 'RECORDING'")
     suspend fun openTrips(): List<TripEntity>
 
-    @Query("SELECT * FROM points WHERE tripId = :tripId ORDER BY id")
+    @Query("SELECT * FROM points WHERE tripId = :tripId ORDER BY elapsedMillis, id")
     suspend fun points(tripId: Long): List<PointEntity>
 
     @Query("DELETE FROM trips WHERE id = :id")
