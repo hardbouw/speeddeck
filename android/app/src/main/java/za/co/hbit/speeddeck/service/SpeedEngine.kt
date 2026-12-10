@@ -61,12 +61,17 @@ class SpeedEngine(context: Context, settingsRepository: SettingsRepository) {
     private val context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val locationManager = ContextCompat.getSystemService(this.context, LocationManager::class.java)!!
-    private val source: LocationSource =
-        if (GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this.context) == ConnectionResult.SUCCESS) {
+    /**
+     * The GPS chip itself by default: on the test emulator Fused location skipped about one fix in
+     * six, came at uneven intervals and changed the speed (68–89 km/h for a steady 80), while the
+     * GPS provider passed every speed through unchanged. Fused only for a phone with no GPS.
+     */
+    private val source: LocationSource = when {
+        LocationManager.GPS_PROVIDER in locationManager.allProviders -> GpsLocationSource(this.context)
+        GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this.context) == ConnectionResult.SUCCESS ->
             FusedLocationSource(this.context)
-        } else {
-            GpsLocationSource(this.context)
-        }
+        else -> GpsLocationSource(this.context)
+    }
 
     private val tracker = SpeedTracker()
     private val beeper = Beeper(this.context)
@@ -130,13 +135,17 @@ class SpeedEngine(context: Context, settingsRepository: SettingsRepository) {
     private fun start() {
         running = scope.launch {
             launch {
-                source.fixes()
-                    .catch { Log.w("SpeedDeck", "Location updates failed", it) }
-                    .collect { fix ->
-                        tracker.onFix(fix.elapsedNanos, fix.speedMps, fix.speedAccuracyMps, SystemClock.elapsedRealtimeNanos())
-                        _fixes.tryEmit(fix)
-                        publish()
-                    }
+                // Updates only end on an error; try again rather than sit at "No fix" for a whole trip.
+                while (isActive) {
+                    source.fixes()
+                        .catch { Log.w("SpeedDeck", "Location updates failed", it) }
+                        .collect { fix ->
+                            tracker.onFix(fix.elapsedNanos, fix.speedMps, fix.speedAccuracyMps, SystemClock.elapsedRealtimeNanos())
+                            _fixes.tryEmit(fix)
+                            publish()
+                        }
+                    delay(RETRY_MILLIS)
+                }
             }
             // Fix age, the stale and no-fix states and the repeat beep need a clock of their own.
             while (isActive) {
@@ -169,5 +178,9 @@ class SpeedEngine(context: Context, settingsRepository: SettingsRepository) {
         )
         val fresh = SystemClock.elapsedRealtime() - satellitesAt < 5_000
         _live.update { LiveSpeed(state, speed, satellites.takeIf { fresh }) }
+    }
+
+    private companion object {
+        const val RETRY_MILLIS = 5_000L
     }
 }

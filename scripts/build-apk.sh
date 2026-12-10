@@ -42,7 +42,9 @@ VERSION="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head
 
 APK="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
 APKSIGNER="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)/apksigner"
-"$APKSIGNER" verify --print-certs "$APK" | head -3
+# Fails the build if the APK is unsigned; prints the certificate it was signed with.
+CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
+printf '%s\n' "$CERTS" | grep -E 'certificate (DN|SHA-256)'
 
 OUT="$ROOT/releases/android/SpeedDeck $VERSION.apk"
 mkdir -p "$ROOT/releases/android"
@@ -50,11 +52,16 @@ cp "$APK" "$OUT"
 echo "Built $OUT (versionName $VERSION, versionCode $SPEEDDECK_VERSION_CODE)"
 
 if [[ "${1:-}" == "--install" ]]; then
-  ADB=(adb)
-  # DroidDeck keeps the USB interface with its own adb server on port 5038.
-  if [[ -z "$(adb devices | sed -n '2,$p' | grep -w device || true)" ]] && pgrep -xq DroidDeck; then
-    ADB=("$HOME/Documents/Coding Projects/DroidDeck/vendor/platform-tools/adb" -P 5038)
+  ADB=("$SDK/platform-tools/adb")
+  command -v adb >/dev/null && ADB=(adb)
+  # -d: the phone on USB, never an emulator that happens to be running.
+  phone() { "$@" -d get-state >/dev/null 2>&1; }
+  # While DroidDeck runs it holds the USB interface with its own adb server on port 5038.
+  DROIDDECK_ADB="$HOME/Documents/Coding Projects/DroidDeck/vendor/platform-tools/adb"
+  if ! phone "${ADB[@]}" && [[ -x "$DROIDDECK_ADB" ]] && nc -z 127.0.0.1 5038 2>/dev/null; then
+    ADB=("$DROIDDECK_ADB" -P 5038)
   fi
+  phone "${ADB[@]}" || { echo "No phone on USB (adb -d finds none)." >&2; exit 1; }
   # `--user current` keeps Samsung's Dual Messenger profile from getting a copy.
-  "${ADB[@]}" install -r --user current "$APK"
+  "${ADB[@]}" -d install -r --user current "$APK"
 fi

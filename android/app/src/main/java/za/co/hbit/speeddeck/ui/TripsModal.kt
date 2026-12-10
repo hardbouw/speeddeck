@@ -3,8 +3,6 @@ package za.co.hbit.speeddeck.ui
 import android.content.ClipData
 import android.content.Intent
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,7 +124,7 @@ private fun Stat(label: String, value: String) {
 }
 
 @Composable
-fun TripModal(model: MainViewModel, tripId: Long) {
+fun TripModal(model: MainViewModel, tripId: Long, requestSave: (TripEntity, ExportKind) -> Unit) {
     val context = LocalContext.current
     val formats = remember(context) { Formats(context) }
     val trips by model.trips.collectAsStateWithLifecycle()
@@ -143,19 +141,9 @@ fun TripModal(model: MainViewModel, tripId: Long) {
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
-    val saved = stringResource(R.string.export_saved)
     val failed = stringResource(R.string.export_failed)
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
-    val onSaved: (android.net.Uri?) -> Unit = { uri ->
-        val pending = model.pendingExport
-        if (uri != null && pending != null) {
-            model.save(uri, pending.first, pending.second) { ok -> toast(if (ok) saved else failed) }
-        }
-        model.pendingExport = null
-    }
-    val saveGpx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportKind.GPX.mime), onSaved)
-    val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportKind.CSV.mime), onSaved)
 
     fun share(trip: TripEntity, kind: ExportKind) {
         model.share(trip, kind) { uri ->
@@ -191,18 +179,12 @@ fun TripModal(model: MainViewModel, tripId: Long) {
             Spacer(Modifier.height(14.dp))
             val gap = Arrangement.spacedBy(8.dp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
-                DeckButton(stringResource(R.string.save_gpx), Modifier.weight(1f)) {
-                    model.pendingExport = trip.id to ExportKind.GPX
-                    saveGpx.launch(model.fileName(trip, ExportKind.GPX))
-                }
+                DeckButton(stringResource(R.string.save_gpx), Modifier.weight(1f)) { requestSave(trip, ExportKind.GPX) }
                 DeckButton(stringResource(R.string.share_gpx), Modifier.weight(1f)) { share(trip, ExportKind.GPX) }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
-                DeckButton(stringResource(R.string.save_csv), Modifier.weight(1f)) {
-                    model.pendingExport = trip.id to ExportKind.CSV
-                    saveCsv.launch(model.fileName(trip, ExportKind.CSV))
-                }
+                DeckButton(stringResource(R.string.save_csv), Modifier.weight(1f)) { requestSave(trip, ExportKind.CSV) }
                 DeckButton(stringResource(R.string.share_csv), Modifier.weight(1f)) { share(trip, ExportKind.CSV) }
             }
             if (trip.status != TripStatus.RECORDING) {

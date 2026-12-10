@@ -20,5 +20,7 @@ choose **Unrestricted**.
 
 ## Location source
 
-Fused location (Google Play services) by default. `location/` also holds a plain GPS-provider
-source behind the same interface, used when Play services are not available.
+The GPS provider (`LocationManager.GPS_PROVIDER`) by default. On the test emulator, with the speed
+fed at exactly 80 km/h, Fused location skipped about one fix in six, delivered at 1–1.5 s intervals
+and reported 68–89 km/h; the GPS provider gave 80 every time, once a second. Fused location (Google
+Play services) stays behind the same `LocationSource` interface for a phone without a GPS provider.

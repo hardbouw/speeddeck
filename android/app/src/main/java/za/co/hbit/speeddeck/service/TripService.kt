@@ -57,7 +57,7 @@ class TripService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         when (intent?.action) {
-            ACTION_START -> if (job == null) start()
+            ACTION_START -> start()
             ACTION_STOP -> finish()
             // Restarted by the system: it may not become a location service again from
             // the background, so close the trip at its last point.
@@ -72,6 +72,7 @@ class TripService : LifecycleService() {
 
     private fun start() {
         createChannel()
+        val already = job != null
         try {
             ServiceCompat.startForeground(
                 this, NOTIFICATION_ID, notification(null, 0.0, Settings()),
@@ -79,12 +80,13 @@ class TripService : LifecycleService() {
             )
         } catch (e: Exception) {
             Log.w("SpeedDeck", "Could not start recording", e)
-            stopSelf()
+            if (!already) stopSelf()
             return
         }
+        if (already) return
         wakeLock = ContextCompat.getSystemService(this, PowerManager::class.java)
             ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "speeddeck:trip")
-            ?.apply { acquire() }
+            ?.apply { acquire(WAKE_LOCK_MILLIS) }
         job = lifecycleScope.launch { record() }
     }
 
@@ -223,6 +225,8 @@ class TripService : LifecycleService() {
         private const val NOTIFICATION_ID = 1
         private const val HOLDER = "trip"
         private const val BATCH = 5
+        /** A safety net only: far longer than any drive. */
+        private const val WAKE_LOCK_MILLIS = 24 * 60 * 60 * 1000L
         private const val EARLIEST_FIX_NANOS = 2_000_000_000L
 
         private val _recording = MutableStateFlow<Recording?>(null)

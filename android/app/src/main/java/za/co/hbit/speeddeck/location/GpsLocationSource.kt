@@ -12,7 +12,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-/** The plain GPS provider, used on phones without Google Play services. */
+/** The GPS chip's own fixes and Doppler speed: the default source. */
 class GpsLocationSource(context: Context) : LocationSource {
     private val context = context.applicationContext
 

@@ -29,7 +29,7 @@ fun Location.toFix(): Fix? {
     )
 }
 
-/** Google Play services fused location: high accuracy, one a second. */
+/** Google Play services fused location, one a second: the fallback for a phone with no GPS provider. */
 class FusedLocationSource(context: Context) : LocationSource {
     private val client = LocationServices.getFusedLocationProviderClient(context.applicationContext)
 

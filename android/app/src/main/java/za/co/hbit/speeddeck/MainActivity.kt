@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings as SystemSettings
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -39,9 +40,15 @@ import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import za.co.hbit.speeddeck.service.TripService
+import za.co.hbit.speeddeck.speed.GpsState
+import za.co.hbit.speeddeck.trips.TripEntity
 import za.co.hbit.speeddeck.ui.AboutModal
+import za.co.hbit.speeddeck.ui.ExportKind
 import za.co.hbit.speeddeck.ui.HudScreen
 import za.co.hbit.speeddeck.ui.MainViewModel
 import za.co.hbit.speeddeck.ui.Modal
@@ -78,8 +85,14 @@ class MainActivity : AppCompatActivity() {
         if (!isChangingConfigurations) {
             model.engine.release(HOLDER)
             model.brightness = null
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.attributes = window.attributes.apply {
+                screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
         }
     }
+
+    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
     private fun granted(permission: String) =
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
@@ -128,6 +141,8 @@ class MainActivity : AppCompatActivity() {
             val prefs = getSharedPreferences("app", MODE_PRIVATE)
             when {
                 !granted(Manifest.permission.ACCESS_FINE_LOCATION) -> requestLocation()
+                model.engine.live.value.state == GpsState.LOCATION_OFF ->
+                    openSettings(SystemSettings.ACTION_LOCATION_SOURCE_SETTINGS)
                 Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS) &&
                     !prefs.getBoolean("asked_notifications", false) -> model.explainNotification = true
                 else -> TripService.start(this)
@@ -135,6 +150,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         WindowState(landscape)
+
+        // Registered here, not in the trip modal, so a result still arrives if Android
+        // recreated the app while the file picker was open.
+        val savedText = stringResource(R.string.export_saved)
+        val failedText = stringResource(R.string.export_failed)
+        val onSaved: (Uri?) -> Unit = { uri ->
+            val pending = model.pendingExport
+            model.pendingExport = null
+            when {
+                uri == null -> Unit
+                pending == null -> toast(failedText)
+                else -> model.save(uri, pending.first, pending.second) { ok -> toast(if (ok) savedText else failedText) }
+            }
+        }
+        val saveGpx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportKind.GPX.mime), onSaved)
+        val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportKind.CSV.mime), onSaved)
+        val requestSave: (TripEntity, ExportKind) -> Unit = { trip, kind ->
+            model.pendingExport = trip.id to kind
+            (if (kind == ExportKind.GPX) saveGpx else saveCsv).launch(model.fileName(trip, kind))
+        }
 
         BackHandler(enabled = model.modals.isNotEmpty() || model.hud) {
             if (model.modals.isNotEmpty()) model.closeTop() else model.hud = false
@@ -164,7 +199,7 @@ class MainActivity : AppCompatActivity() {
                     when (modal) {
                         Modal.Settings -> SettingsModal(model)
                         Modal.Trips -> TripsModal(model)
-                        is Modal.Trip -> TripModal(model, modal.id)
+                        is Modal.Trip -> TripModal(model, modal.id, requestSave)
                         Modal.About -> AboutModal(model::closeTop)
                     }
                 }
@@ -186,7 +221,11 @@ class MainActivity : AppCompatActivity() {
                     }) { Text(stringResource(R.string.continue_button)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { model.explainNotification = false }) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = {
+                        model.explainNotification = false
+                        getSharedPreferences("app", MODE_PRIVATE).edit { putBoolean("asked_notifications", true) }
+                        TripService.start(this@MainActivity)
+                    }) { Text(stringResource(R.string.not_now)) }
                 },
             )
         }
@@ -198,7 +237,10 @@ class MainActivity : AppCompatActivity() {
      */
     @Composable
     private fun WindowState(landscape: Boolean) {
-        val onSpeedScreen = model.modals.isEmpty()
+        // Read so this runs again on every start: onStop clears the flags directly.
+        val started = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value
+            .isAtLeast(Lifecycle.State.STARTED)
+        val onSpeedScreen = started && model.modals.isEmpty() && !model.explainNotification
         val hud = model.hud
         val brightness = model.brightness
         SideEffect {

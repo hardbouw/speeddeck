@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import java.time.Instant
@@ -42,7 +43,7 @@ enum class ExportKind(val extension: String, val mime: String) {
     CSV("csv", "text/csv"),
 }
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application as SpeedDeckApp
 
     val engine = app.engine
@@ -58,8 +59,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var brightness by mutableStateOf<Float?>(null)
     var explainNotification by mutableStateOf(false)
 
-    /** The trip a "Save" file picker is open for. */
-    var pendingExport: Pair<Long, ExportKind>? = null
+    /** The trip a "Save" file picker is open for; kept if Android recreates the app meanwhile. */
+    var pendingExport: Pair<Long, ExportKind>?
+        get() {
+            val id = saved.get<Long>("export_trip") ?: return null
+            val kind = saved.get<String>("export_kind")?.let { k -> ExportKind.entries.find { it.name == k } } ?: return null
+            return id to kind
+        }
+        set(value) {
+            saved["export_trip"] = value?.first
+            saved["export_kind"] = value?.second?.name
+        }
 
     init {
         viewModelScope.launch {

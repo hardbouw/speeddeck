@@ -30,6 +30,7 @@
     <string name="close">Maak toe</string>
     <string name="cancel">Kanselleer</string>
     <string name="continue_button">Gaan voort</string>
+    <string name="not_now">Nie nou nie</string>
     <string name="notification_explain_title">Ritkennisgewing</string>
     <string name="notification_explain">SpeedDeck wys ’n lopende rit in ’n kennisgewing met ’n stopknoppie. Die rit word in elk geval opgeneem.</string>
     <string name="channel_trip">Ritopname</string>

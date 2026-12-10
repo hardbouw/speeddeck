@@ -41,6 +41,7 @@
     <string name="close">Close</string>
     <string name="cancel">Cancel</string>
     <string name="continue_button">Continue</string>
+    <string name="not_now">Not now</string>
     <string name="notification_explain_title">Trip notification</string>
     <string name="notification_explain">SpeedDeck shows a running trip in a notification with a Stop button. The trip records either way.</string>
     <string name="channel_trip">Trip recording</string>
