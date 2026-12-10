@@ -10,7 +10,12 @@ GPS speedometer for Android, sideloaded only (updated with adb). Kotlin, Compose
 - `speed/`, trip statistics and the exporters stay pure Kotlin (no Android imports) so they run as JVM tests.
 - GPX and CSV format numbers with `Locale.ROOT` (en-ZA writes decimal commas).
 - No hard-coded UI text outside the shared About code; add strings to `values/` and `values-af/`.
-- `about/` is the shared About section: edit only `AboutConfig`, the changelog, the libraries list and `AboutPalette`.
+- The About page comes from the shared AboutKit project (`../AboutKit`, its own repo), built in as the
+  `:about` module. This app only fills in `about/AppAbout.kt` (name, glyph, support line, changelog,
+  libraries) and describes itself to the other apps in `about-app.json` + `about-icon.png` at the
+  repo root. The page takes its colours from the app's MaterialTheme. To change anything else on
+  the About page (wording, contact details, layout), work in `../AboutKit` (see its CLAUDE.md);
+  never copy its code into this app.
 
 ## Build
 - Tests: `cd android && ./gradlew :app:testDebugUnitTest`
@@ -22,5 +27,5 @@ GPS speedometer for Android, sideloaded only (updated with adb). Kotlin, Compose
 - [ ] `versionCode` and `versionName` bumped.
 - [ ] New `Release` at the top of the changelog, with the credit line (who asked for or reported it) and plain-language bullets.
 - [ ] Libraries list still matches the release build.
-- [ ] Other-apps list matches the other apps (new app added, descriptions current).
+- [ ] `about-app.json` still describes this app (it's shown in all the other apps).
 - [ ] APK named `<App name> <version>.apk` (the build script puts it in `releases/android/`).
