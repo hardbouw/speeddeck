@@ -22,6 +22,11 @@ SpeedDeck shows your speed from the phone's GPS in a large dash layout, or mirro
 
 On Samsung phones, if trips stop early with the screen off, open Settings, Apps, SpeedDeck, Battery and choose Unrestricted.
 
+## Screenshots
+<img src="docs/readme-images/01-speed.png" alt="Speed screen while recording a trip" width="270"> <img src="docs/readme-images/02-trip.png" alt="Trip details with GPX and CSV export" width="270">
+
+Captured on the Android emulator with a simulated drive.
+
 ## Project structure
 ```
 speeddeck/
