@@ -102,5 +102,8 @@ SpeedDeck is a free app by Hardus Bouwer. If SpeedDeck kept you on the right sid
   - An over-speed warning: red digits and a beep over your music.
   - Trips record with the screen off and can be saved or shared as a GPX route or a CSV file.
 
+## Licence
+[MIT](LICENSE). The open-source libraries it uses keep their own licences, listed in the app's About section.
+
 ## Author
 Hardus Bouwer ([hardbouw](https://github.com/hardbouw)).
