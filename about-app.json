@@ -5,5 +5,5 @@
   "about": "A big, clear GPS speedometer for the car: a dash layout and a windscreen HUD mode, an over-speed warning, and trip recording with distance, top speed and a route file you can open on a map. No internet permission, no ads.",
   "paid": false,
   "order": 110,
-  "url": ""
+  "url": "https://github.com/hardbouw/speeddeck"
 }
